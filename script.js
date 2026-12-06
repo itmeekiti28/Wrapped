@@ -318,7 +318,7 @@ function compute(all, full){
 
   const td = top(days,1)[0];
   const types = {};
-  ['reel','tiktok','media','voice','photo','video'].forEach(t => types[t] = per(m => m.type === t));
+  ['reel','tiktok','media','voice','photo','video','sticker','doc','deleted','call'].forEach(t => types[t] = per(m => m.type === t));
 
   return {
     users, total: msgs.length, sent, wTotal, wTop, types, starters: st, reply,

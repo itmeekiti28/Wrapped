@@ -457,6 +457,9 @@ function render(){
   add('zap','Si Paling Spam', s.burst, u => s.burst[u] + 'x kirim 5+ chat beruntun');
   add('sparkles','Si Paling Emoji', s.emoN, u => fmt(s.emoN[u]) + ' emoji');
   add('rocket','Tukang Share', s.shareN, u => s.shareN[u] + ' Reels / VT');
+  add('camera','Tukang Foto', s.types.photo, u => s.types.photo[u] + ' foto dikirim');
+  add('mic','Raja Voice Note', s.types.voice, u => s.types.voice[u] + ' voice note');
+  add('trash','Si Paling Hapus Pesan', s.types.deleted, u => s.types.deleted[u] + 'x pesan dihapus');
   if (T.length) sl.push(`<h2 class="ttl">Gelar kalian</h2>${T.slice(0,5).map(x => `<div class="t ti"><div class="chip">${ic(x[0], t.acc, 20)}</div><div><small>${x[1]}</small><b>${short(x[2])}</b><span>${x[3]}</span></div></div>`).join('')}`);
 
   // 5. kata & emoji

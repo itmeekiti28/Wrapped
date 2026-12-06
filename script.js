@@ -311,3 +311,50 @@ $('dl').onclick = () => {
     a.click();
   });
 };
+
+/* ========== PANDUAN AMBIL DATA ========== */
+const GUIDE = {
+  wa: {
+    title: 'WhatsApp',
+    steps: [
+      'Buka chat yang mau dibuat Wrapped.',
+      'Android: ketuk <b>titik tiga</b> di kanan atas. iPhone: ketuk <b>nama kontak</b> di bagian atas chat.',
+      'Pilih <b>Lainnya → Ekspor chat</b> (iPhone: <b>Ekspor Chat</b>).',
+      'Pilih <b>Tanpa media</b>.',
+      'Simpan file <b>.txt</b> ke HP (misalnya ke Files/Drive), lalu pilih file itu di sini.'
+    ],
+    note: 'Satu file = satu chat. Kalau hasilnya aneh, cek format tanggal HP kamu (kode ini membaca DD/MM).'
+  },
+  ig: {
+    title: 'Instagram',
+    steps: [
+      'Buka Instagram → <b>Profil → menu (tiga garis) → Pusat Akun</b>.',
+      'Pilih <b>Informasi dan izin Anda → Unduh informasi Anda</b>.',
+      'Pilih <b>Unduh atau transfer informasi</b>, lalu centang <b>Pesan</b> saja.',
+      'Pilih format <b>JSON</b> (bukan HTML) dan rentang waktu <b>Sepanjang waktu</b>, lalu kirim permintaan.',
+      'Tunggu notifikasi/email dari Instagram (bisa beberapa menit sampai beberapa jam), lalu unduh file <b>ZIP</b>-nya.',
+      'Ekstrak ZIP, buka folder <b>messages → inbox → (nama chat)</b>, lalu pilih semua file <b>message_1.json, message_2.json, ...</b> sekaligus di sini.'
+    ],
+    note: 'Nama menu bisa sedikit beda tergantung versi aplikasi. Kalau chat besar, filenya terpecah jadi beberapa message_*.json, pilih semuanya.'
+  },
+  tt: {
+    title: 'TikTok',
+    steps: [
+      'Buka TikTok → <b>Profil → menu (tiga garis) → Pengaturan dan privasi</b>.',
+      'Pilih <b>Akun → Unduh data Anda</b>.',
+      'Pilih format file <b>JSON</b>, lalu ketuk <b>Minta data</b>.',
+      'Tunggu sampai statusnya siap di tab <b>Unduh data</b> (bisa beberapa hari), lalu unduh file ZIP-nya.',
+      'Ekstrak ZIP, cari file JSON yang berisi <b>Direct Messages / Chat History</b>, lalu pilih file itu di sini.',
+      'Kalau ada banyak chat di dalam file, pilih chat yang mau dipakai di dropdown yang muncul.'
+    ],
+    note: 'Streak resmi tidak ada di file data, jadi isi angka streak dari aplikasi di kolom opsional. Nama file dan menu TikTok bisa berubah-ubah.'
+  }
+};
+
+function renderGuide(){
+  const g = GUIDE[$('src').value];
+  $('guide').innerHTML = `<h3>${g.title}</h3>
+    <ol>${g.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <div class="note">${g.note}</div>`;
+}
+renderGuide();

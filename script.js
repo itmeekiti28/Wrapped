@@ -349,6 +349,14 @@ function pair(title, obj, suffix=''){
     <div class="a">${short(a)}<b>${fmt(obj[a])}${suffix}</b></div>
     <div class="b">${short(b)}<b>${fmt(obj[b])}${suffix}</b></div></div></div>`;
 }
+
+function miniPair(title, obj){
+  const [a,b] = S.stats.users;
+  return `<div class="t mini"><small>${title}</small><div class="pr">
+    <div class="a">${short(a)}<b>${fmt(obj[a])}</b></div>
+    <div class="b">${short(b)}<b>${fmt(obj[b])}</b></div></div></div>`;
+}
+
 function bar(title, obj, unit){
   const [a,b] = S.stats.users, tot = obj[a] + obj[b], pa = pct(obj[a], tot), pb = tot ? 100 - pa : 0;
   return `<div class="t"><small>${title}</small>

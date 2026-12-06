@@ -205,6 +205,7 @@ function showInfo(src, msgs, zi){
     + ((c.photo || c.video || c.voice) ? ' • ' + fmt(c.photo||0) + ' foto, ' + fmt(c.video||0) + ' video, ' + fmt(c.voice||0) + ' voice note' : '');
   el.className = 'info show';
 }
+
 const fixIG = s => { try { return decodeURIComponent(escape(s)); } catch(e){ return s; } };
 function parseIG(json){
   return (json.messages || []).map(m => {

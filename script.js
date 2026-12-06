@@ -1,13 +1,13 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S = { pp:{}, stats:null, year:2026, src:'wa' };
+const S = { src:'wa', plat:'wa', year:2026, pp:{}, alias:{}, stats:null, theme:'auto', style:'glass', ratio:'916', deco:'confetti', censor:false };
 const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const BLN = ['J','F','M','A','M','J','J','A','S','O','N','D'];
 
 const readFile = f => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsText(f); });
 const readURL  = f => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
 
 /* ========== IKON SVG ========== */
-const ACC = { wa:'#7dffb0', ig:'#ffd54f', tt:'#25f4ee' };
 const ICON = {
   heart:'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z',
   flame:'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z',
@@ -16,11 +16,41 @@ const ICON = {
   zap:'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z',
   rocket:'M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z|M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z|M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0|M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5',
   bars:'M3 3v18h18|M18 17V9|M13 17V5|M8 17v-3',
-  pen:'M12 20h9|M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'
+  pen:'M12 20h9|M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z',
+  camera:'M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z|M12 13m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  music:'M9 18V5l12-2v13|M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z|M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  upload:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4|M17 8l-5-5-5 5|M12 3v12',
+  down:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4|M7 10l5 5 5-5|M12 15V3',
+  share:'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z|M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z|M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6z|M8.59 13.51l6.83 3.98|M15.41 6.51l-6.82 3.98',
+  left:'M15 18l-6-6 6-6',
+  right:'M9 18l6-6-6-6',
+  sparkles:'M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z|M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7z',
+  moon:'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z',
+  smile:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z|M8 14s1.5 2 4 2 4-2 4-2|M9 9h.01|M15 9h.01',
+  calendar:'M8 2v4|M16 2v4|M3 10h18|M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+  clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z|M12 6v6l4 2'
 };
-// warna ditulis langsung (bukan CSS var) supaya aman saat di-download jadi PNG
 const ic = (n, color='#fff', size=22, fill='none') =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n].split('|').map(d => `<path d="${d}"/>`).join('')}</svg>`;
+
+/* ========== TEMA ========== */
+const PLAT = {
+  wa:{ bg:'linear-gradient(165deg,#032b26,#0b6b5c 55%,#1fa855)', c1:'#dcf8c6', c2:'#34b7f1', acc:'#7dffb0' },
+  ig:{ bg:'linear-gradient(165deg,#2a0b4d,#8a2be2 38%,#e1306c 72%,#fd8d32)', c1:'#ffffff', c2:'#ffd54f', acc:'#ffd54f' },
+  tt:{ bg:'linear-gradient(165deg,#000000,#0f0f18 55%,#1c0a16)', c1:'#25f4ee', c2:'#fe2c55', acc:'#25f4ee' }
+};
+const THEMES = {
+  auto:{ name:'Bawaan', sw:'linear-gradient(90deg,#1fa855,#e1306c,#25f4ee)' },
+  neon:{ name:'Neon', bg:'linear-gradient(165deg,#0a0221,#1b0b4a 50%,#3a0ca3)', c1:'#00f5d4', c2:'#f72585', acc:'#00f5d4', card:'rgba(0,0,0,.35)' },
+  pastel:{ name:'Pastel', bg:'linear-gradient(165deg,#ffe3f1,#e3d4ff 50%,#cfe8ff)', c1:'#e0559a', c2:'#6a5acd', acc:'#e0559a', txt:'#33274d', card:'rgba(255,255,255,.6)' },
+  sunset:{ name:'Sunset', bg:'linear-gradient(165deg,#3a0f2e,#c2410c 55%,#fbbf24)', c1:'#ffe9a8', c2:'#ff8fa3', acc:'#ffe9a8', card:'rgba(0,0,0,.28)' },
+  midnight:{ name:'Midnight', bg:'linear-gradient(165deg,#020617,#0f172a 55%,#1e3a8a)', c1:'#7dd3fc', c2:'#c4b5fd', acc:'#7dd3fc' },
+  mono:{ name:'Monokrom', bg:'linear-gradient(165deg,#0a0a0a,#1c1c1c 55%,#3a3a3a)', c1:'#ffffff', c2:'#a3a3a3', acc:'#ffffff', card:'rgba(255,255,255,.08)' }
+};
+function theme(){
+  const base = S.theme === 'auto' ? PLAT[S.plat] : THEMES[S.theme];
+  return Object.assign({ txt:'#fff', card:'rgba(0,0,0,.25)' }, base);
+}
 
 /* ========== KONFIGURASI PER PLATFORM ========== */
 const P = {
@@ -28,6 +58,38 @@ const P = {
   ig:{ name:'Instagram', rows:[['Reels terkirim','reel'],['VT TikTok terkirim','tiktok'],['Voice note','voice'],['Foto','photo'],['Video','video']] },
   tt:{ name:'TikTok',    rows:[['VT terkirim','tiktok']] }
 };
+const TABS = [['wa','WhatsApp','talk'],['ig','Instagram','camera'],['tt','TikTok','music']];
+
+/* ========== PANDUAN AMBIL DATA ========== */
+const GUIDE = {
+  wa:{ title:'WhatsApp', steps:[
+    'Buka chat yang mau dibuat Wrapped.',
+    'Android: ketuk <b>titik tiga</b> di kanan atas. iPhone: ketuk <b>nama kontak</b> di bagian atas chat.',
+    'Pilih <b>Lainnya → Ekspor chat</b> (iPhone: <b>Ekspor Chat</b>).',
+    'Pilih <b>Tanpa media</b>.',
+    'Simpan file <b>.txt</b> ke HP (misalnya ke Files/Drive), lalu pilih file itu di sini.'
+  ], note:'Satu file = satu chat. Kalau hasilnya aneh, cek format tanggal HP kamu (kode ini membaca DD/MM).' },
+  ig:{ title:'Instagram', steps:[
+    'Buka Instagram → <b>Profil → menu (tiga garis) → Pusat Akun</b>.',
+    'Pilih <b>Informasi dan izin Anda → Unduh informasi Anda</b>.',
+    'Pilih <b>Unduh atau transfer informasi</b>, lalu centang <b>Pesan</b> saja.',
+    'Pilih format <b>JSON</b> (bukan HTML) dan rentang waktu <b>Sepanjang waktu</b>, lalu kirim permintaan.',
+    'Tunggu notifikasi/email dari Instagram (beberapa menit sampai beberapa jam), lalu unduh file <b>ZIP</b>-nya.',
+    'Ekstrak ZIP, buka folder <b>messages → inbox → (nama chat)</b>, lalu pilih semua file <b>message_1.json, message_2.json, ...</b> sekaligus di sini.'
+  ], note:'Nama menu bisa sedikit beda tergantung versi aplikasi. Kalau chat besar, filenya terpecah jadi beberapa message_*.json, pilih semuanya.' },
+  tt:{ title:'TikTok', steps:[
+    'Buka TikTok → <b>Profil → menu (tiga garis) → Pengaturan dan privasi</b>.',
+    'Pilih <b>Akun → Unduh data Anda</b>.',
+    'Pilih format file <b>JSON</b>, lalu ketuk <b>Minta data</b>.',
+    'Tunggu sampai statusnya siap di tab <b>Unduh data</b> (bisa beberapa hari), lalu unduh file ZIP-nya.',
+    'Ekstrak ZIP, cari file JSON yang berisi <b>Direct Messages / Chat History</b>, lalu pilih file itu di sini.',
+    'Kalau ada banyak chat di dalam file, pilih chat yang mau dipakai di dropdown yang muncul.'
+  ], note:'Streak resmi tidak ada di file data, jadi isi angka streak dari aplikasi di kolom opsional. Nama file dan menu TikTok bisa berubah-ubah.' }
+};
+function renderGuide(){
+  const g = GUIDE[S.src];
+  $('guide').innerHTML = `<h3>${g.title}</h3><ol>${g.steps.map(s => `<li>${s}</li>`).join('')}</ol><div class="note">${g.note}</div>`;
+}
 
 /* ========== PARSER ========== */
 const RE = /^\[?(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4}),?\s(\d{1,2})[.:](\d{2})(?:[.:]\d{2})?\]?\s-?\s?([^:]+?):\s(.*)$/;
@@ -52,7 +114,6 @@ function parseWA(text){
   }
   return msgs;
 }
-
 const fixIG = s => { try { return decodeURIComponent(escape(s)); } catch(e){ return s; } };
 function parseIG(json){
   return (json.messages || []).map(m => {
@@ -66,7 +127,6 @@ function parseIG(json){
     return { user:fixIG(m.sender_name), ts:new Date(m.timestamp_ms), text:fixIG(m.content || ''), type };
   });
 }
-
 function walk(o, path, out){
   if (Array.isArray(o)) {
     if (o.length && o[0] && typeof o[0] === 'object' && 'Date' in o[0] && 'Content' in o[0]) out[path] = o;
@@ -98,6 +158,7 @@ function parseTT(json){
 const STOP = new Set(['yang','dan','di','ke','aku','kamu','ini','itu','yg','gak','ga','nya','ya','aja','sih','dong','udah','mau','tapi','kan','ada','sama','juga','kalo','klo','dari','buat','nih','deh','lah','banget','bisa','kok','apa','gue','lu','the','and','you','http','https','www','com','sudah','dengan','untuk','tidak','jadi','lagi','kita','pas','tuh','emang','oke','iya','nggak','enggak']);
 const dn = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
 const top = (o,n) => Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const LAUGH = /(?:wk){2,}|(?:ha){2,}|(?:he){2,}|(?:xi){2,}|\blol\b|\blmao\b|\bawok+/g;
 
 function streakOf(msgs, users){
   const days = {};
@@ -106,39 +167,49 @@ function streakOf(msgs, users){
   let best = 0, run = 0, prev = null;
   both.forEach(k => { run = (prev !== null && k === prev+1) ? run+1 : 1; best = Math.max(best, run); prev = k; });
   const cur = (prev !== null && dn(new Date()) - prev <= 1) ? run : 0;
-  return { best, cur, lastRun: run };
+  return { best, cur };
 }
 
 function compute(all, full){
   const c = {}; all.forEach(m => c[m.user] = (c[m.user]||0) + 1);
-  const users = Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+  const users = top(c,2).map(x => x[0]);
   const msgs = all.filter(m => users.includes(m.user));
   const per = f => Object.fromEntries(users.map(u => [u, msgs.filter(m => m.user===u && f(m)).length]));
+  const zero = () => Object.fromEntries(users.map(u => [u, 0]));
 
   const hours = Array(24).fill(0), wd = Array(7).fill(0), days = {}, emo = {};
-  const words = {}, wPer = {}, wTop = {}, wTotal = {};
-  users.forEach(u => { wPer[u] = {}; wTotal[u] = 0; });
+  const heat = Array.from({length:7}, () => Array(24).fill(0)), mon = Array(12).fill(0);
+  const words = {}, wPer = {}, wTop = {};
+  const wTotal = zero(), night = zero(), laugh = zero(), emoN = zero(), burst = zero();
+  users.forEach(u => wPer[u] = {});
 
+  let run = 0, runU = null;
   msgs.forEach(m => {
-    hours[m.ts.getHours()]++; wd[m.ts.getDay()]++;
+    const h = m.ts.getHours(), d = m.ts.getDay();
+    hours[h]++; wd[d]++; heat[d][h]++; mon[m.ts.getMonth()]++;
+    if (h < 5) night[m.user]++;
     const k = dn(m.ts); days[k] = (days[k]||0) + 1;
+    if (m.user === runU) run++; else { runU = m.user; run = 1; }
+    if (run === 5) burst[m.user]++;
     if (m.type === 'text') {
-      const toks = m.text.toLowerCase().split(/\s+/).filter(Boolean);
-      wTotal[m.user] += toks.length;
-      m.text.toLowerCase().split(/[^a-z0-9]+/).forEach(w => {
+      const low = m.text.toLowerCase();
+      wTotal[m.user] += low.split(/\s+/).filter(Boolean).length;
+      laugh[m.user] += (low.match(LAUGH) || []).length;
+      low.split(/[^a-z0-9]+/).forEach(w => {
         if (w.length > 2 && !STOP.has(w) && !/^\d+$/.test(w)) {
           words[w] = (words[w]||0) + 1;
           wPer[m.user][w] = (wPer[m.user][w]||0) + 1;
         }
       });
-      (m.text.match(/\p{Extended_Pictographic}/gu) || []).forEach(e => emo[e] = (emo[e]||0) + 1);
+      const em = m.text.match(/\p{Extended_Pictographic}/gu) || [];
+      emoN[m.user] += em.length;
+      em.forEach(e => emo[e] = (emo[e]||0) + 1);
     }
   });
   users.forEach(u => wTop[u] = top(wPer[u], 3));
 
   // buka obrolan duluan (jeda >6 jam) & rata-rata balas
-  const rs = {}, rc = {}, st = {};
-  users.forEach(u => { rs[u]=0; rc[u]=0; st[u]=0; });
+  const rs = zero(), rc = zero(), st = zero();
   msgs.forEach((m, i) => {
     const p = msgs[i-1];
     if (!p || m.ts - p.ts > 6*36e5) st[m.user]++;
@@ -146,14 +217,21 @@ function compute(all, full){
   });
   const reply = {}; users.forEach(u => reply[u] = rc[u] ? Math.round(rs[u]/rc[u]/6e4) : 0);
 
+  const sent = per(() => true), textN = per(m => m.type === 'text');
+  const avgW = {}, nightR = {};
+  users.forEach(u => { avgW[u] = textN[u] ? wTotal[u]/textN[u] : 0; nightR[u] = sent[u] ? night[u]/sent[u] : 0; });
+
+  const dk = Object.keys(days).map(Number).sort((a,b)=>a-b);
+  let gap = 0; for (let i = 1; i < dk.length; i++) gap = Math.max(gap, dk[i]-dk[i-1]-1);
+
   const td = top(days,1)[0];
   const types = {};
   ['reel','tiktok','media','voice','photo','video'].forEach(t => types[t] = per(m => m.type === t));
 
   return {
-    users, total: msgs.length,
-    sent: per(() => true), wTotal, wTop, types,
-    starters: st, reply,
+    users, total: msgs.length, sent, wTotal, wTop, types, starters: st, reply,
+    night, nightR, laugh, emoN, burst, avgW, shareN: per(m => m.type==='reel' || m.type==='tiktok'),
+    heat, mon, first: msgs[0].ts, activeDays: dk.length, gap,
     streak: streakOf(full, users),
     peakHour: hours.indexOf(Math.max(...hours)),
     peakDay: HARI[wd.indexOf(Math.max(...wd))],
@@ -162,15 +240,16 @@ function compute(all, full){
   };
 }
 
-/* ========== TAMPILAN ========== */
-const short = u => esc(u.trim().split(/\s+/)[0]);
+/* ========== HELPER TAMPILAN ========== */
+const nm = u => { const n = (S.alias[u] || u).trim(); return S.censor ? n.slice(0,1) + '***' : n; };
+const short = u => esc(nm(u).split(/\s+/)[0]);
 const fmt = n => n.toLocaleString('id-ID');
 const pct = (v, t) => t ? Math.round(v / t * 100) : 0;
 
 function avatar(u){
   const s = S.pp[u];
-  return s ? `<div class="av" style="background-image:url(${s})"></div>`
-           : `<div class="av">${esc(String(u.trim()[0] || '?').toUpperCase())}</div>`;
+  return s ? `<div class="av" style="background-image:url('${s}')"></div>`
+           : `<div class="av">${esc(String(nm(u)[0] || '?').toUpperCase())}</div>`;
 }
 function pair(title, obj, suffix=''){
   const [a,b] = S.stats.users;
@@ -193,80 +272,221 @@ function leader(obj, higherWins=true){
   return (obj[a] > obj[b]) === higherWins ? a : b;
 }
 
-function render(){
-  const s = S.stats, [a,b] = s.users, cfg = P[S.src];
-  const w = $('wrap');
-  w.className = S.src; w.style.display = 'block';
-  const period = S.year ? S.year : 'ALL TIME';
-  const bd = s.busiest ? s.busiest.date.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' }) : '-';
+/* dekorasi latar (confetti / bintang) dengan posisi acak yang konsisten */
+function rnd(seed){ let x = seed * 9301 + 49297; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; }
+function deco(i, t){
+  if (S.deco === 'none') return '<div class="deco"></div>';
+  const r = rnd(i + 7), cols = [t.c1, t.c2, t.acc];
+  let h = '<div class="deco">';
+  if (S.deco === 'stars') {
+    for (let k = 0; k < 14; k++) {
+      const sz = 8 + r()*18;
+      h += `<svg class="dc" style="left:${(r()*100).toFixed(1)}%;top:${(r()*100).toFixed(1)}%;opacity:${(.15 + r()*.35).toFixed(2)}" width="${sz.toFixed(0)}" height="${sz.toFixed(0)}" viewBox="0 0 24 24"><path fill="${cols[k%3]}" d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5z"/></svg>`;
+    }
+  } else {
+    for (let k = 0; k < 26; k++) {
+      const w = 5 + r()*7, hh = w * (r() > .5 ? 1 : 2.2), round = r() > .5 ? '50%' : '2px';
+      h += `<span class="dc" style="left:${(r()*100).toFixed(1)}%;top:${(r()*100).toFixed(1)}%;width:${w.toFixed(0)}px;height:${hh.toFixed(0)}px;background:${cols[k%3]};border-radius:${round};transform:rotate(${(r()*360).toFixed(0)}deg);opacity:${(.2 + r()*.45).toFixed(2)}"></span>`;
+    }
+  }
+  return h + '</div>';
+}
 
-  // --- penghargaan ---
+function slide(i, body, t, period){
+  const H = { '916':640, '45':450, '11':360 }[S.ratio], k = H / 640, W = 360 / k;
+  return `<div class="sw"><div class="slide st-${S.style}" style="height:${H}px;--bg:${t.bg};--c1:${t.c1};--c2:${t.c2};--txt:${t.txt};--card:${t.card}"><div class="in" style="width:${W}px;height:640px;transform:scale(${k})">${deco(i,t)}<div class="ct"><div class="bd">${body}</div><div class="foot">Chat Wrapped • ${period}</div></div></div></div></div>`;
+}
+
+function heatHTML(hm){
+  const mx = Math.max(1, ...hm.flat());
+  let h = '<div class="hm">';
+  for (let d = 0; d < 7; d++) {
+    h += `<span>${HARI[d].slice(0,3)}</span>`;
+    for (let hr = 0; hr < 24; hr++) h += `<i style="opacity:${(.1 + .9*hm[d][hr]/mx).toFixed(2)}"></i>`;
+  }
+  return h + '</div><div class="hx"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>';
+}
+function monthHTML(mon){
+  const mx = Math.max(1, ...mon);
+  return '<div class="mc">' + mon.map((v,i) => `<div><i style="height:${Math.max(4, Math.round(v/mx*68))}px"></i><span>${BLN[i]}</span></div>`).join('') + '</div>';
+}
+
+/* ========== RENDER SEMUA SLIDE ========== */
+function render(){
+  if (!S.stats) return;
+  const s = S.stats, [a,b] = s.users, cfg = P[S.plat], t = theme();
+  const period = S.year ? S.year : 'ALL TIME';
+  const fd = d => d.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' });
+  const bd = s.busiest ? fd(s.busiest.date) : '-';
+  const sl = [];
+
+  // 1. cover
+  sl.push(`<div class="cov">
+    <span class="badge">${cfg.name}</span>
+    <h1 class="big1">${period}<br>WRAPPED</h1>
+    <div class="sub">chat antara kalian berdua</div>
+    <div class="duo">
+      <div class="who a">${avatar(a)}${esc(nm(a))}</div>
+      <div class="mid">${ic('heart', t.c2, 32, t.c2)}</div>
+      <div class="who b">${avatar(b)}${esc(nm(b))}</div>
+    </div>
+    <div class="big"><b>${fmt(s.total)}</b><span>total pesan • ${fmt(s.wTotal[a] + s.wTotal[b])} kata</span></div>
+  </div>`);
+
+  // 2. siapa paling aktif
+  sl.push(`<h2 class="ttl">Siapa paling aktif?</h2>
+    ${bar(ic('bars', t.acc, 14) + 'Total chat', s.sent, 'chat')}
+    ${bar(ic('pen', t.acc, 14) + 'Total kata', s.wTotal, 'kata')}
+    ${pair('Buka obrolan duluan', s.starters, 'x')}
+    ${pair('Rata-rata waktu balas', s.reply, ' mnt')}`);
+
+  // 3. penghargaan
   const aw = [];
   const la = leader(s.sent); if (la) aw.push(['crown','Paling aktif', short(la), pct(s.sent[la], s.total) + '% dari semua chat']);
   const lw = leader(s.wTotal); if (lw) aw.push(['talk','Paling cerewet', short(lw), fmt(s.wTotal[lw]) + ' kata']);
   if (s.reply[a] && s.reply[b]) { const lr = leader(s.reply, false); if (lr) aw.push(['zap','Paling cepat balas', short(lr), s.reply[lr] + ' menit rata-rata']); }
   const ls = leader(s.starters); if (ls) aw.push(['rocket','Paling sering mulai', short(ls), s.starters[ls] + 'x buka obrolan']);
+  if (aw.length) sl.push(`<h2 class="ttl">Penghargaan</h2><div class="awards">${aw.map(x => `<div class="aw"><div class="chip">${ic(x[0], t.acc, 20)}</div><span>${x[1]}</span><b>${x[2]}</b><span>${x[3]}</span></div>`).join('')}</div>`);
 
-  // --- streak (khusus TikTok) ---
+  // 4. gelar lucu
+  const T = [];
+  const add = (i, title, obj, d, hw=true) => { if (obj[a] + obj[b] <= 0) return; const l = leader(obj, hw); if (l) T.push([i, title, l, d(l)]); };
+  add('moon','Si Paling Tengah Malam', s.nightR, u => s.night[u] + ' pesan jam 00–05');
+  add('smile','Raja / Ratu Ketawa', s.laugh, u => s.laugh[u] + 'x wkwk / haha');
+  add('pen','Si Paling Panjang Ngetik', s.avgW, u => s.avgW[u].toFixed(1).replace('.',',') + ' kata per pesan');
+  add('zap','Si Paling Spam', s.burst, u => s.burst[u] + 'x kirim 5+ chat beruntun');
+  add('sparkles','Si Paling Emoji', s.emoN, u => fmt(s.emoN[u]) + ' emoji');
+  add('rocket','Tukang Share', s.shareN, u => s.shareN[u] + ' Reels / VT');
+  if (T.length) sl.push(`<h2 class="ttl">Gelar kalian</h2>${T.slice(0,5).map(x => `<div class="t ti"><div class="chip">${ic(x[0], t.acc, 20)}</div><div><small>${x[1]}</small><b>${short(x[2])}</b><span>${x[3]}</span></div></div>`).join('')}`);
+
+  // 5. kata & emoji
+  sl.push(`<h2 class="ttl">Kata favorit</h2>
+    <div class="t"><small>Kalian berdua</small>${s.words.map((x,i) => `<div class="rk"><b>${i+1}</b><span>${esc(x[0])}</span><em>${x[1]}x</em></div>`).join('') || '-'}</div>
+    <div class="t"><small>Masing-masing</small><div class="wd"><b>${short(a)}</b>: ${s.wTop[a].map(x => esc(x[0]) + ' (' + x[1] + ')').join(', ') || '-'}<br><span class="bb">${short(b)}</span>: ${s.wTop[b].map(x => esc(x[0]) + ' (' + x[1] + ')').join(', ') || '-'}</div></div>
+    <div class="t"><small>Emoji favorit</small><div class="v">${s.emoji.map(e => e[0]).join(' ') || '-'}</div></div>`);
+
+  // 6. waktu & grafik
+  sl.push(`<h2 class="ttl">Kapan kalian ngobrol?</h2>
+    <div class="t"><small>${ic('clock', t.acc, 14)}Heatmap jam & hari</small>${heatHTML(s.heat)}</div>
+    <div class="t"><small>${ic('bars', t.acc, 14)}Chat per bulan</small>${monthHTML(s.mon)}</div>
+    <div class="two">
+      <div class="t"><small>Jam ramai</small><div class="v">${String(s.peakHour).padStart(2,'0')}:00</div></div>
+      <div class="t"><small>Hari ramai</small><div class="v">${s.peakDay}</div></div>
+    </div>`);
+
+  // 7. momen spesial
+  sl.push(`<h2 class="ttl">Momen spesial</h2>
+    <div class="t"><small>${ic('flame', t.acc, 14)}Tanggal terheboh</small><div class="v">${bd}</div><div class="s">${s.busiest ? fmt(s.busiest.n) + ' pesan dalam sehari' : ''}</div></div>
+    <div class="t"><small>${ic('calendar', t.acc, 14)}Chat pertama di periode ini</small><div class="v">${fd(new Date(Date.UTC(s.first.getFullYear(), s.first.getMonth(), s.first.getDate())))}</div></div>
+    <div class="two">
+      <div class="t"><small>Hari aktif</small><div class="v">${fmt(s.activeDays)}</div></div>
+      <div class="t"><small>Jeda terlama</small><div class="v">${fmt(s.gap)} hari</div></div>
+    </div>`);
+
+  // 8. berbagi + streak (khusus platform)
   let streakHTML = '';
-  if (S.src === 'tt') {
+  if (S.plat === 'tt') {
     const manual = +$('manualStreak').value;
     const cur = manual > 0 ? manual : s.streak.cur;
     streakHTML = `<div class="t streak"><div class="n">${ic('flame', '#fff', 48, '#ffb300')}${fmt(cur)}</div>
       <div class="l">hari streak berjalan kita${manual > 0 ? '' : ' (dihitung dari data)'}</div>
-      <div class="l" style="opacity:.8;margin-top:4px">Streak terlama: ${fmt(s.streak.best)} hari</div></div>`;
+      <div class="l" style="opacity:.85;margin-top:4px">Streak terlama: ${fmt(s.streak.best)} hari</div></div>`;
   }
-
-  // --- baris khusus platform (yang 0 disembunyikan) ---
   const rowsHTML = cfg.rows
-    .filter(r => s.types[r[1]][a] + s.types[r[1]][b] > 0 || (S.src === 'tt' && r[1] === 'tiktok'))
+    .filter(r => s.types[r[1]][a] + s.types[r[1]][b] > 0 || (S.plat === 'tt' && r[1] === 'tiktok'))
     .map(r => pair(r[0], s.types[r[1]])).join('');
+  if (streakHTML || rowsHTML) sl.push(`<h2 class="ttl">${S.plat === 'tt' ? 'Streak & VT' : 'Yang kalian kirim'}</h2>${streakHTML}${rowsHTML}`);
 
-  const wordsHTML = `<div class="t"><small>Kata favorit kalian</small>
-      <div class="wd">${s.words.map((x,i) => (i===0?'<b>':'') + esc(x[0]) + (i===0?'</b>':'') + ' (' + x[1] + ')').join(' • ') || '-'}</div></div>
-    <div class="t"><small>Kata favorit masing-masing</small>
-      <div class="wd"><b>${short(a)}</b>: ${s.wTop[a].map(x => esc(x[0]) + ' (' + x[1] + ')').join(', ') || '-'}<br>
-      <span class="bb">${short(b)}</span>: ${s.wTop[b].map(x => esc(x[0]) + ' (' + x[1] + ')').join(', ') || '-'}</div></div>`;
+  // 9. penutup
+  sl.push(`<div class="cov"><div class="chip big">${ic('heart', t.c2, 34, t.c2)}</div>
+    <h2 class="ttl" style="font-size:30px">Terima kasih<br>sudah ngobrol</h2>
+    <div class="sub">${esc(nm(a))} &amp; ${esc(nm(b))}</div>
+    <div class="big" style="margin-top:22px"><b>${fmt(s.total)}</b><span>pesan sepanjang ${period}</span></div></div>`);
 
-  w.innerHTML = `
-    <div class="head">
-      <span class="badge">${cfg.name}</span>
-      <h1>${period}<br>WRAPPED</h1>
-      <div class="sub">chat antara kalian berdua</div>
-    </div>
-    <div class="duo">
-      <div class="who a">${avatar(a)}${esc(a)}</div>
-      <div class="mid">${ic('heart', '#ff4f8b', 32, '#ff4f8b')}</div>
-      <div class="who b">${avatar(b)}${esc(b)}</div>
-    </div>
-    <div class="big"><b>${fmt(s.total)}</b><span>total pesan • ${fmt(s.wTotal[a] + s.wTotal[b])} kata</span></div>
-
-    ${streakHTML}
-
-    <div class="awards">${aw.map(x => `<div class="aw"><div class="chip">${ic(x[0], ACC[S.src], 20)}</div><span>${x[1]}</span><b>${x[2]}</b><span>${x[3]}</span></div>`).join('')}</div>
-
-    ${rowsHTML}
-    ${pair('Buka obrolan duluan', s.starters, 'x')}
-    ${pair('Rata-rata waktu balas', s.reply, ' mnt')}
-    ${wordsHTML}
-
-    <div class="two">
-      <div class="t"><small>Jam paling ramai</small><div class="v">${String(s.peakHour).padStart(2,'0')}:00</div></div>
-      <div class="t"><small>Hari paling ramai</small><div class="v">${s.peakDay}</div></div>
-    </div>
-    <div class="t"><small>Tanggal terheboh</small><div class="v">${bd}</div><div class="s">${s.busiest ? fmt(s.busiest.n) + ' pesan dalam sehari' : ''}</div></div>
-    <div class="t"><small>Emoji favorit</small><div class="v">${s.emoji.map(e => e[0]).join(' ') || '-'}</div></div>
-
-    ${bar(ic('bars', ACC[S.src], 14) + 'Siapa paling aktif (chat)', s.sent, 'chat')}
-    ${bar(ic('pen', ACC[S.src], 14) + 'Siapa paling banyak kata', s.wTotal, 'kata')}
-    <div class="foot">dibuat dengan Chat Wrapped</div>`;
+  const keep = $('track').scrollLeft;
+  $('track').innerHTML = sl.map((html, i) => slide(i, html, t, period)).join('');
+  $('track').scrollLeft = keep;
+  $('result').style.display = 'block';
+  upCount();
 }
 
+/* ========== NAVIGASI SLIDE ========== */
+const STEP = 374; // lebar slide 360 + jarak 14
+const curIdx = () => Math.round($('track').scrollLeft / STEP);
+function upCount(){ const n = $('track').children.length; $('count').textContent = (Math.min(curIdx(), n-1) + 1) + ' / ' + n; }
+
+/* ========== DOWNLOAD & SHARE ========== */
+async function shot(el){
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;';
+  box.appendChild(el.cloneNode(true));
+  document.body.appendChild(box);
+  try { return await html2canvas(box.firstChild, { scale:3, backgroundColor:null, useCORS:true }); }
+  finally { box.remove(); }
+}
+const toBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
+function saveBlob(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const slideEl = i => $('track').children[i].firstElementChild;
+const baseName = () => 'wrapped-' + S.plat + '-' + (S.year || 'all');
+async function busy(btn, label, fn){
+  const old = btn.innerHTML; btn.disabled = true; btn.textContent = label;
+  try { await fn(); } catch (e) { alert('Gagal: ' + e.message); }
+  btn.innerHTML = old; btn.disabled = false;
+}
+
+$('dlOne').onclick = () => busy($('dlOne'), 'Memproses...', async () => {
+  const i = Math.min(curIdx(), $('track').children.length - 1);
+  saveBlob(await toBlob(await shot(slideEl(i))), baseName() + '-' + (i+1) + '.png');
+});
+$('dlAll').onclick = () => busy($('dlAll'), 'Membuat ZIP...', async () => {
+  const zip = new JSZip(), n = $('track').children.length;
+  for (let i = 0; i < n; i++) zip.file('slide-' + (i+1) + '.png', await toBlob(await shot(slideEl(i))));
+  saveBlob(await zip.generateAsync({ type:'blob' }), baseName() + '.zip');
+});
+$('share').onclick = () => busy($('share'), 'Memproses...', async () => {
+  const i = Math.min(curIdx(), $('track').children.length - 1);
+  const blob = await toBlob(await shot(slideEl(i))), name = baseName() + '-' + (i+1) + '.png';
+  const file = new File([blob], name, { type:'image/png' });
+  if (navigator.canShare && navigator.canShare({ files:[file] })) await navigator.share({ files:[file], title:'Chat Wrapped' });
+  else { saveBlob(blob, name); alert('Perangkat ini tidak mendukung share langsung, jadi gambarnya didownload.'); }
+});
+
+/* ========== UI ========== */
+function renderTabs(){
+  $('tabs').innerHTML = TABS.map(t => `<button class="tab ${S.src === t[0] ? 'on' : ''}" data-s="${t[0]}">${ic(t[2], S.src === t[0] ? '#fff' : '#aaa', 22)}<span>${t[1]}</span></button>`).join('');
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => setSrc(b.dataset.s));
+}
+function setSrc(v){
+  S.src = v;
+  $('ttChat').style.display = 'none';
+  $('ttOpt').style.display = v === 'tt' ? 'block' : 'none';
+  $('file').accept = v === 'wa' ? '.txt' : '.json';
+  renderTabs(); renderGuide();
+}
+function renderThemes(){
+  $('themes').innerHTML = Object.entries(THEMES).map(([k,v]) => `<button data-v="${k}" class="${S.theme === k ? 'on' : ''}"><i style="background:${v.sw || v.bg}"></i>${v.name}</button>`).join('');
+  document.querySelectorAll('#themes button').forEach(b => b.onclick = () => { S.theme = b.dataset.v; renderThemes(); render(); });
+}
+document.querySelectorAll('.seg').forEach(g => {
+  g.querySelectorAll('button').forEach(b => b.onclick = () => {
+    S[g.dataset.key] = b.dataset.v;
+    g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    render();
+  });
+});
+$('censor').onchange = e => { S.censor = e.target.checked; render(); };
+
 function buildPP(){
-  $('ppPanel').style.display = 'block';
   $('ppBox').innerHTML = S.stats.users.map((u,i) =>
-    `<div class="ppRow"><span>${esc(u)}</span><input type="file" accept="image/*" data-u="${i}"></div>`).join('');
-  document.querySelectorAll('#ppBox input').forEach(inp => {
+    `<div class="ppRow"><input type="text" data-n="${i}" value="${esc(u)}" placeholder="Nama di kartu"><small>Foto profil ${esc(u)}</small><input type="file" accept="image/*" data-u="${i}"></div>`).join('');
+  document.querySelectorAll('#ppBox input[type=text]').forEach(inp => {
+    inp.oninput = () => { const u = S.stats.users[+inp.dataset.n]; S.alias[u] = inp.value.trim(); render(); };
+  });
+  document.querySelectorAll('#ppBox input[type=file]').forEach(inp => {
     inp.onchange = async () => {
       if (!inp.files[0]) return;
       S.pp[S.stats.users[+inp.dataset.u]] = await readURL(inp.files[0]);
@@ -275,15 +495,24 @@ function buildPP(){
   });
 }
 
-/* ========== AKSI ========== */
-$('src').onchange = () => {
-  $('ttChat').style.display = 'none';
-  $('ttOpt').style.display = $('src').value === 'tt' ? 'block' : 'none';
-  renderGuide();
-};
+/* dropzone */
+function showName(){
+  const f = [...$('file').files];
+  $('fileName').textContent = f.length ? (f.length === 1 ? f[0].name : f.length + ' file dipilih') : 'Belum ada file';
+}
+['dragover','dragenter'].forEach(e => $('drop').addEventListener(e, ev => { ev.preventDefault(); $('drop').classList.add('hot'); }));
+['dragleave','drop'].forEach(e => $('drop').addEventListener(e, ev => { ev.preventDefault(); $('drop').classList.remove('hot'); }));
+$('drop').addEventListener('drop', ev => { if (ev.dataTransfer.files.length) { $('file').files = ev.dataTransfer.files; showName(); } });
+$('file').onchange = showName;
 
+/* nav carousel */
+$('track').addEventListener('scroll', upCount);
+$('prev').onclick = () => $('track').scrollTo({ left:(curIdx()-1) * STEP, behavior:'smooth' });
+$('next').onclick = () => $('track').scrollTo({ left:(curIdx()+1) * STEP, behavior:'smooth' });
+
+/* ========== BUAT WRAPPED ========== */
 $('go').onclick = async () => {
-  const src = $('src').value, files = [...$('file').files];
+  const src = S.src, files = [...$('file').files];
   if (!files.length) return alert('Pilih file dulu');
   let msgs = [];
   try {
@@ -297,65 +526,23 @@ $('go').onclick = async () => {
   const filtered = year ? msgs.filter(m => m.ts.getFullYear() === year) : msgs;
   if (!filtered.length) return alert('Tidak ada pesan di tahun ' + year + '. Cek tahun / format file.');
 
-  S.year = year; S.src = src;
-  S.stats = compute(filtered, msgs);   // streak dihitung dari seluruh data
-  if (S.stats.users.length < 2) return alert('Butuh minimal 2 orang dalam chat.');
-  S.pp = {};
+  const stats = compute(filtered, msgs);
+  if (stats.users.length < 2) return alert('Butuh minimal 2 orang dalam chat.');
+
+  S.year = year; S.plat = src; S.stats = stats; S.pp = {}; S.alias = {};
   buildPP(); render();
+  $('track').scrollLeft = 0; upCount();
+  $('result').scrollIntoView({ behavior:'smooth' });
 };
 
-$('dl').onclick = () => {
-  html2canvas($('wrap'), { scale:3, backgroundColor:null, useCORS:true }).then(c => {
-    const a = document.createElement('a');
-    a.download = 'wrapped-' + S.src + '-' + (S.year || 'all') + '.png';
-    a.href = c.toDataURL('image/png');
-    a.click();
-  });
-};
-
-/* ========== PANDUAN AMBIL DATA ========== */
-const GUIDE = {
-  wa: {
-    title: 'WhatsApp',
-    steps: [
-      'Buka chat yang mau dibuat Wrapped.',
-      'Android: ketuk <b>titik tiga</b> di kanan atas. iPhone: ketuk <b>nama kontak</b> di bagian atas chat.',
-      'Pilih <b>Lainnya → Ekspor chat</b> (iPhone: <b>Ekspor Chat</b>).',
-      'Pilih <b>Tanpa media</b>.',
-      'Simpan file <b>.txt</b> ke HP (misalnya ke Files/Drive), lalu pilih file itu di sini.'
-    ],
-    note: 'Satu file = satu chat. Kalau hasilnya aneh, cek format tanggal HP kamu (kode ini membaca DD/MM).'
-  },
-  ig: {
-    title: 'Instagram',
-    steps: [
-      'Buka Instagram → <b>Profil → menu (tiga garis) → Pusat Akun</b>.',
-      'Pilih <b>Informasi dan izin Anda → Unduh informasi Anda</b>.',
-      'Pilih <b>Unduh atau transfer informasi</b>, lalu centang <b>Pesan</b> saja.',
-      'Pilih format <b>JSON</b> (bukan HTML) dan rentang waktu <b>Sepanjang waktu</b>, lalu kirim permintaan.',
-      'Tunggu notifikasi/email dari Instagram (bisa beberapa menit sampai beberapa jam), lalu unduh file <b>ZIP</b>-nya.',
-      'Ekstrak ZIP, buka folder <b>messages → inbox → (nama chat)</b>, lalu pilih semua file <b>message_1.json, message_2.json, ...</b> sekaligus di sini.'
-    ],
-    note: 'Nama menu bisa sedikit beda tergantung versi aplikasi. Kalau chat besar, filenya terpecah jadi beberapa message_*.json, pilih semuanya.'
-  },
-  tt: {
-    title: 'TikTok',
-    steps: [
-      'Buka TikTok → <b>Profil → menu (tiga garis) → Pengaturan dan privasi</b>.',
-      'Pilih <b>Akun → Unduh data Anda</b>.',
-      'Pilih format file <b>JSON</b>, lalu ketuk <b>Minta data</b>.',
-      'Tunggu sampai statusnya siap di tab <b>Unduh data</b> (bisa beberapa hari), lalu unduh file ZIP-nya.',
-      'Ekstrak ZIP, cari file JSON yang berisi <b>Direct Messages / Chat History</b>, lalu pilih file itu di sini.',
-      'Kalau ada banyak chat di dalam file, pilih chat yang mau dipakai di dropdown yang muncul.'
-    ],
-    note: 'Streak resmi tidak ada di file data, jadi isi angka streak dari aplikasi di kolom opsional. Nama file dan menu TikTok bisa berubah-ubah.'
-  }
-};
-
-function renderGuide(){
-  const g = GUIDE[$('src').value];
-  $('guide').innerHTML = `<h3>${g.title}</h3>
-    <ol>${g.steps.map(s => `<li>${s}</li>`).join('')}</ol>
-    <div class="note">${g.note}</div>`;
-}
-renderGuide();
+/* ========== INIT ========== */
+$('logo').innerHTML = ic('talk', '#fff', 34, '#ffffff33');
+$('dropIcon').innerHTML = ic('upload', '#ff8fb3', 30);
+$('go').innerHTML = ic('sparkles', '#fff', 18) + 'Buat Wrapped';
+$('dlOne').innerHTML = ic('down', '#fff', 18) + 'Download slide ini';
+$('dlAll').innerHTML = ic('down', '#fff', 18) + 'Download semua (ZIP)';
+$('share').innerHTML = ic('share', '#fff', 18) + 'Bagikan';
+$('prev').innerHTML = ic('left', '#fff', 20);
+$('next').innerHTML = ic('right', '#fff', 20);
+renderThemes();
+setSrc('wa');

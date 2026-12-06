@@ -495,9 +495,10 @@ function render(){
       <div class="l">hari streak berjalan kita${manual > 0 ? '' : ' (dihitung dari data)'}</div>
       <div class="l" style="opacity:.85;margin-top:4px">Streak terlama: ${fmt(s.streak.best)} hari</div></div>`;
   }
-  const rowsHTML = cfg.rows
-    .filter(r => s.types[r[1]][a] + s.types[r[1]][b] > 0 || (S.plat === 'tt' && r[1] === 'tiktok'))
-    .map(r => pair(r[0], s.types[r[1]])).join('');
+  const rowsArr = cfg.rows.filter(r => s.types[r[1]][a] + s.types[r[1]][b] > 0 || (S.plat === 'tt' && r[1] === 'tiktok'));
+  const rowsHTML = rowsArr.length > 3
+    ? '<div class="mg">' + rowsArr.map(r => miniPair(r[0], s.types[r[1]])).join('') + '</div>'
+    : rowsArr.map(r => pair(r[0], s.types[r[1]])).join('');
   if (streakHTML || rowsHTML) sl.push(`<h2 class="ttl">${S.plat === 'tt' ? 'Streak & VT' : 'Yang kalian kirim'}</h2>${streakHTML}${rowsHTML}`);
 
   // 9. penutup

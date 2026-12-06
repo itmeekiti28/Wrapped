@@ -1,0 +1,74 @@
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0d0d12;color:#eee;margin:0;padding:16px;display:flex;flex-direction:column;align-items:center}
+.panel{width:100%;max-width:420px;background:#1b1b24;border-radius:14px;padding:14px;margin-bottom:14px}
+.panel h2{margin:0 0 10px;font-size:18px}
+select,input[type=number],button{width:100%;padding:10px;margin:4px 0;border-radius:10px;border:0;font-size:14px}
+select,input[type=number]{background:#2a2a36;color:#eee}
+input[type=file]{width:100%;margin:6px 0;color:#bbb;font-size:13px}
+button{background:#ff4f8b;color:#fff;font-weight:700;cursor:pointer}
+#dl,#go{display:flex;align-items:center;justify-content:center;gap:8px}
+.ppRow{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.ppRow span{min-width:90px;word-break:break-word}
+.hint{font-size:12px;color:#999;margin:4px 0}
+.scroll{width:100%;overflow-x:auto;display:flex;justify-content:center}
+
+/* ===== KARTU WRAPPED ===== */
+#wrap{width:360px;padding:26px 18px 20px;color:#fff;font-family:system-ui,-apple-system,sans-serif;position:relative;overflow:hidden}
+#wrap.wa{--c1:#dcf8c6;--c2:#34b7f1;--acc:#25d366;background:linear-gradient(165deg,#032b26,#0b6b5c 55%,#1fa855)}
+#wrap.ig{--c1:#ffffff;--c2:#ffd54f;--acc:#fd8d32;background:linear-gradient(165deg,#2a0b4d,#8a2be2 38%,#e1306c 72%,#fd8d32)}
+#wrap.tt{--c1:#25f4ee;--c2:#fe2c55;--acc:#25f4ee;background:linear-gradient(165deg,#000,#0f0f18 55%,#1c0a16)}
+#wrap .badge{display:inline-block;padding:4px 12px;border-radius:99px;background:#ffffff26;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+#wrap .head{text-align:center}
+#wrap h1{margin:8px 0 0;font-size:34px;letter-spacing:1px;line-height:1}
+#wrap .sub{font-size:12px;opacity:.8;margin-top:4px}
+
+.duo{display:flex;align-items:flex-start;justify-content:center;gap:10px;margin:18px 0 14px}
+.who{text-align:center;width:112px;font-size:13px;font-weight:700;word-break:break-word}
+.av{width:88px;height:88px;border-radius:50%;background-size:cover;background-position:center;margin:0 auto 8px;border:4px solid var(--c1);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;background-color:#ffffff30}
+.who.b .av{border-color:var(--c2)}
+.mid{margin-top:30px;display:flex;align-items:center;justify-content:center}
+
+.big{text-align:center;margin:4px 0 14px}
+.big b{font-size:54px;display:block;line-height:1}
+.big span{font-size:12px;opacity:.85}
+
+.t{background:#00000033;border-radius:16px;padding:11px 13px;margin:9px 0}
+.t small{display:block;font-size:10.5px;opacity:.75;margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.t small svg{vertical-align:-3px;margin-right:4px}
+.t .v{font-size:20px;font-weight:800}
+.t .s{font-size:11px;opacity:.75;margin-top:2px}
+
+.pr{display:flex;gap:10px}
+.pr>div{flex:1;font-size:11.5px;opacity:.95;word-break:break-word}
+.pr b{display:block;font-size:22px;line-height:1.15}
+.pr .a b{color:var(--c1)}
+.pr .b b{color:var(--c2)}
+.two{display:flex;gap:9px}
+.two .t{flex:1}
+
+.streak{text-align:center;background:linear-gradient(135deg,#ff7a18aa,#fe2c55aa);padding:14px}
+.streak .n{font-size:56px;font-weight:900;line-height:1}
+.streak .n svg{vertical-align:-8px;margin-right:6px}
+.streak .l{font-size:12px;opacity:.95;margin-top:2px}
+
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}
+.aw{background:#ffffff1f;border-radius:14px;padding:9px 10px;font-size:11px}
+.aw b{display:block;font-size:14px;margin-top:2px;word-break:break-word}
+.aw span{opacity:.75}
+.chip{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#00000055;border:1.5px solid #ffffff30;margin-bottom:6px}
+
+.wd{font-size:12.5px;line-height:1.5}
+.wd b{color:var(--c1)}
+.wd .bb{color:var(--c2);font-weight:700}
+
+.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#ffffff22;margin:2px 0 6px}
+.bar i{display:block;height:100%}
+.bar .ba{background:var(--c1)}
+.bar .bb2{background:var(--c2)}
+.bl{display:flex;justify-content:space-between;font-size:11.5px;gap:8px}
+.bl div:last-child{text-align:right}
+.bl b{display:block;font-size:14px}
+.bl .ca b{color:var(--c1)}
+.bl .cb b{color:var(--c2)}
+
+.foot{text-align:center;font-size:10px;opacity:.55;margin-top:12px}

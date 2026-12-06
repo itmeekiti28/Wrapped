@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat Wrapped</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+<div class="panel">
+  <h2>Chat Wrapped</h2>
+  <select id="src">
+    <option value="wa">WhatsApp (.txt)</option>
+    <option value="ig">Instagram (.json, boleh pilih banyak file message_*.json)</option>
+    <option value="tt">TikTok (.json)</option>
+  </select>
+  <input type="file" id="file" multiple accept=".txt,.json">
+  <select id="ttChat" style="display:none"></select>
+  <input type="number" id="year" value="2026">
+  <div class="hint">Isi 0 untuk semua waktu.</div>
+  <div id="ttOpt" style="display:none">
+    <input type="number" id="manualStreak" placeholder="Streak di aplikasi TikTok (opsional)">
+    <div class="hint">Angka streak resmi hanya ada di aplikasi. Kalau diisi, angka ini yang dipakai.</div>
+  </div>
+  <button id="go">Buat Wrapped</button>
+  <div class="hint">File dibaca langsung di browser, tidak diupload ke mana-mana.</div>
+</div>
+
+<div class="panel" id="ppPanel" style="display:none">
+  <h2>Foto profil</h2>
+  <div id="ppBox"></div>
+  <button id="dl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Download PNG</button>
+</div>
+
+<div class="scroll"><div id="wrap" style="display:none"></div></div>
+
+<script src="script.js"></script>
+</body>
+                      </html>

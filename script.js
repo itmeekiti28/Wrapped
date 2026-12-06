@@ -93,27 +93,117 @@ function renderGuide(){
 }
 
 /* ========== PARSER ========== */
-const RE = /^\[?(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4}),?\s(\d{1,2})[.:](\d{2})(?:[.:]\d{2})?\]?\s-?\s?([^:]+?):\s(.*)$/;
+const RE = /^\[?(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4}),?\s+(\d{1,2})[.:](\d{2})(?:[.:]\d{2})?(?:\s?([AaPp])\.?[Mm]\.?)?\]?\s?-?\s?([^:]+?):\s(.*)$/;
+const RE_SYS = /^\[?\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4},?\s+\d{1,2}[.:]\d{2}/;
+
+// jenis media dari nama file (ZIP dengan media)
+function fileKind(fn){
+  const f = fn.toLowerCase();
+  if (/^stk-|sticker|\.webp$/.test(f)) return 'sticker';
+  if (/^ptt-|^aud-|audio|\.(opus|m4a|aac|mp3|ogg|amr)$/.test(f)) return 'voice';
+  if (/^vid-|video|gif|\.(mp4|mov|3gp|mkv|avi)$/.test(f)) return 'video';
+  if (/^img-|photo|\.(jpe?g|png|heic)$/.test(f)) return 'photo';
+  return 'doc';
+}
+// nama file terlampir. Android: "IMG-xxx.jpg (file attached)", iPhone: "<attached: xxx.jpg>"
+function fileOf(t){
+  const x = t.trim();
+  const m = x.match(/^(.+?\.\w{2,5})\s\((?:file attached|file terlampir)\)/i) || x.match(/^<(?:attached|terlampir):\s*(.+?)>/i);
+  return m ? m[1] : null;
+}
 function typeOf(t){
-  if (/instagram\.com\/(reel|reels|p)\//i.test(t)) return 'reel';
-  if (/tiktok\.com|tiktokv\.com/i.test(t)) return 'tiktok';
-  if (/^<?(media omitted|media tidak disertakan|gambar tidak disertakan|video tidak disertakan|audio tidak disertakan|stiker tidak disertakan)/i.test(t.trim())) return 'media';
+  const x = t.trim();
+  if (/instagram\.com\/(reel|reels|p)\//i.test(x)) return 'reel';
+  if (/tiktok\.com|tiktokv\.com/i.test(x)) return 'tiktok';
+  const f = fileOf(x); if (f) return fileKind(f);
+  if (/^<?(?:stiker|sticker)\s(?:tidak disertakan|omitted)/i.test(x)) return 'sticker';
+  if (/^<?(?:gambar|image)\s(?:tidak disertakan|omitted)/i.test(x)) return 'photo';
+  if (/^<?(?:video|gif)\s(?:tidak disertakan|omitted)/i.test(x)) return 'video';
+  if (/^<?(?:audio|voice message|pesan suara)\s(?:tidak disertakan|omitted)/i.test(x)) return 'voice';
+  if (/^<?(?:dokumen|document)\s(?:tidak disertakan|omitted)/i.test(x)) return 'doc';
+  if (/^<?(?:media omitted|media tidak disertakan)/i.test(x)) return 'media';
+  if (/^(?:pesan ini dihapus|anda menghapus pesan ini|this message was deleted|you deleted this message)/i.test(x)) return 'deleted';
+  if (/^(?:panggilan (?:suara|video)|(?:missed )?(?:voice|video) call)/i.test(x)) return 'call';
   return 'text';
 }
 function parseWA(text){
-  const msgs = [];
-  for (const line of text.replace(/[\u200e\u200f]/g,'').split(/\r?\n/)) {
+  const raw = [];
+  let last = null;
+  for (const line of text.replace(/[\u200e\u200f]/g,'').replace(/\u202f/g,' ').split(/\r?\n/)) {
     const m = line.match(RE);
     if (m) {
-      let y = +m[3]; if (y < 100) y += 2000;
-      msgs.push({ user:m[6].trim(), ts:new Date(y, +m[2]-1, +m[1], +m[4], +m[5]), text:m[7], type:typeOf(m[7]) });
-    } else if (msgs.length) {
-      const last = msgs[msgs.length-1];
-      last.text += ' ' + line;
-      if (last.type === 'text') last.type = typeOf(last.text);
+      last = { a:+m[1], b:+m[2], y:+m[3], h:+m[4], mi:+m[5], ap:m[6], user:m[7].trim(), text:m[8] };
+      raw.push(last);
+    } else if (RE_SYS.test(line)) {
+      last = null;                     // pesan sistem (enkripsi, ganti subjek, dll), dilewati
+    } else if (last) {
+      last.text += ' ' + line;         // lanjutan pesan multi-baris
     }
   }
-  return msgs;
+  // urutan tanggal: DD/MM (default) atau MM/DD, dideteksi otomatis dari data
+  const mdy = raw.some(r => r.b > 12) && !raw.some(r => r.a > 12);
+  return raw.map(r => {
+    let y = r.y; if (y < 100) y += 2000;
+    let h = r.h;
+    if (r.ap) { const pm = r.ap.toLowerCase() === 'p'; if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; }
+    return { user:r.user, ts:new Date(y, (mdy ? r.a : r.b) - 1, mdy ? r.b : r.a, h, r.mi), text:r.text, type:typeOf(r.text), file:fileOf(r.text) };
+  });
+}
+
+// baca file WA: ZIP (dengan/tanpa media) atau TXT
+async function loadWA(file){
+  if (!/\.zip$/i.test(file.name)) return { msgs:parseWA(await readFile(file)), info:null };
+  const z = await JSZip.loadAsync(file);
+  const names = Object.keys(z.files).filter(n => !z.files[n].dir);
+  const txts = names.filter(n => /\.txt$/i.test(n));
+  if (!txts.length) throw new Error('Tidak ada file chat (.txt) di dalam ZIP');
+  const pick = txts.find(n => /chat|whatsapp/i.test(n)) || txts[0];
+  const msgs = parseWA(await z.files[pick].async('string'));
+  const idx = {};
+  names.forEach(n => { idx[n.split('/').pop().toLowerCase()] = n; });
+  S.zip = { z, idx };
+  return { msgs, info:{ media: names.filter(n => !/\.txt$/i.test(n)).length } };
+}
+
+// galeri foto (maks 5, tersebar merata) dari ZIP dengan media
+function shrink(blob, max){
+  return new Promise(res => {
+    const img = new Image(), u = URL.createObjectURL(blob);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); res(null); };
+    img.src = u;
+  });
+}
+async function loadGallery(msgs){
+  S.gal = [];
+  if (!S.zip) return;
+  const ph = msgs.filter(m => m.type === 'photo' && m.file && S.zip.idx[m.file.toLowerCase()]);
+  const n = Math.min(5, ph.length);
+  for (let i = 0; i < n; i++) {
+    try {
+      const m = ph[Math.floor(i * ph.length / n)];
+      const blob = await S.zip.z.files[S.zip.idx[m.file.toLowerCase()]].async('blob');
+      const url = await shrink(blob, 560);
+      if (url) S.gal.push(url);
+    } catch (e) {}
+  }
+}
+function showInfo(src, msgs, zi){
+  const el = $('info');
+  if (src !== 'wa') { el.className = 'info'; return; }
+  const c = {}; msgs.forEach(m => c[m.type] = (c[m.type]||0) + 1);
+  const withMedia = zi && zi.media > 0;
+  el.innerHTML = (withMedia ? '<b>ZIP dengan media</b> terdeteksi' : zi ? '<b>ZIP tanpa media</b> terdeteksi' : '<b>File teks</b> terdeteksi')
+    + ' • ' + fmt(msgs.length) + ' pesan'
+    + (withMedia ? ' • ' + fmt(zi.media) + ' file media' + (S.gal.length ? ' • galeri foto aktif' : '') : '')
+    + ((c.photo || c.video || c.voice) ? ' • ' + fmt(c.photo||0) + ' foto, ' + fmt(c.video||0) + ' video, ' + fmt(c.voice||0) + ' voice note' : '');
+  el.className = 'info show';
 }
 const fixIG = s => { try { return decodeURIComponent(escape(s)); } catch(e){ return s; } };
 function parseIG(json){

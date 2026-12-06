@@ -620,12 +620,13 @@ $('prev').onclick = () => $('track').scrollTo({ left:(curIdx()-1) * STEP, behavi
 $('next').onclick = () => $('track').scrollTo({ left:(curIdx()+1) * STEP, behavior:'smooth' });
 
 /* ========== BUAT WRAPPED ========== */
-$('go').onclick = async () => {
+$('go').onclick = () => busy($('go'), 'Membaca file...', async () => {
   const src = S.src, files = [...$('file').files];
   if (!files.length) return alert('Pilih file dulu');
-  let msgs = [];
+  let msgs = [], zipInfo = null;
+  S.zip = null; S.gal = [];
   try {
-    if (src === 'wa') msgs = parseWA(await readFile(files[0]));
+    if (src === 'wa') { const r = await loadWA(files[0]); msgs = r.msgs; zipInfo = r.info; }
     else if (src === 'ig') { for (const f of files) msgs = msgs.concat(parseIG(JSON.parse(await readFile(f)))); }
     else { const r = parseTT(JSON.parse(await readFile(files[0]))); if (!r) return; msgs = r; }
   } catch (e) { return alert('Gagal baca file: ' + e.message); }
@@ -638,11 +639,14 @@ $('go').onclick = async () => {
   const stats = compute(filtered, msgs);
   if (stats.users.length < 2) return alert('Butuh minimal 2 orang dalam chat.');
 
+  if (src === 'wa') { $('go').textContent = 'Menyiapkan foto...'; await loadGallery(filtered); }
+  showInfo(src, filtered, zipInfo);
+
   S.year = year; S.plat = src; S.stats = stats; S.pp = {}; S.alias = {};
   buildPP(); render();
   $('track').scrollLeft = 0; upCount();
   $('result').scrollIntoView({ behavior:'smooth' });
-};
+});
 
 /* ========== INIT ========== */
 $('logo').innerHTML = ic('talk', '#fff', 34, '#ffffff33');

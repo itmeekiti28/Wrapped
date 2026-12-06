@@ -64,13 +64,12 @@ const TABS = [['wa','WhatsApp','talk'],['ig','Instagram','camera'],['tt','TikTok
 
 /* ========== PANDUAN AMBIL DATA ========== */
 const GUIDE = {
-  wa:{ title:'WhatsApp', steps:[
+   wa:{ title:'WhatsApp', steps:[
     'Buka chat yang mau dibuat Wrapped.',
-    'Android: ketuk <b>titik tiga</b> di kanan atas. iPhone: ketuk <b>nama kontak</b> di bagian atas chat.',
-    'Pilih <b>Lainnya → Ekspor chat</b> (iPhone: <b>Ekspor Chat</b>).',
-    'Pilih <b>Tanpa media</b>.',
-    'Simpan file <b>.txt</b> ke HP (misalnya ke Files/Drive), lalu pilih file itu di sini.'
-  ], note:'Satu file = satu chat. Kalau hasilnya aneh, cek format tanggal HP kamu (kode ini membaca DD/MM).' },
+    'Android: ketuk <b>titik tiga</b> di kanan atas → <b>Lainnya → Ekspor chat</b>. iPhone: ketuk <b>nama kontak</b> di atas chat → <b>Ekspor Chat</b>.',
+    'Pilih <b>Tanpa media</b> (cepat, ukuran kecil) atau <b>Sertakan media</b> (foto, video, voice note ikut, hasil lebih lengkap dan ada galeri foto, tapi ZIP bisa besar).',
+    'Simpan file <b>.zip</b> ke HP (Files/Drive), lalu pilih file ZIP itu di sini. Tidak perlu diekstrak.'
+  ], note:'Dengan media: jumlah foto, video, dan voice note akurat, plus ada slide galeri foto. Tanpa media: tetap bisa, jumlah media dibaca dari keterangan di chat. Foto tidak diupload ke mana-mana. Untuk tes pertama, pakai tanpa media dulu karena ZIP besar bisa lambat di HP.' }, 
   ig:{ title:'Instagram', steps:[
     'Buka Instagram → <b>Profil → menu (tiga garis) → Pusat Akun</b>.',
     'Pilih <b>Informasi dan izin Anda → Unduh informasi Anda</b>.',

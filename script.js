@@ -279,6 +279,7 @@ function buildPP(){
 $('src').onchange = () => {
   $('ttChat').style.display = 'none';
   $('ttOpt').style.display = $('src').value === 'tt' ? 'block' : 'none';
+  renderGuide();
 };
 
 $('go').onclick = async () => {

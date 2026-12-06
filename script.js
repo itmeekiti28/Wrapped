@@ -572,7 +572,7 @@ function setSrc(v){
   S.src = v;
   $('ttChat').style.display = 'none';
   $('ttOpt').style.display = v === 'tt' ? 'block' : 'none';
-  $('file').accept = v === 'wa' ? '.txt' : '.json';
+  $('file').accept = v === 'wa' ? '.zip,.txt,application/zip' : '.json';
   renderTabs(); renderGuide();
 }
 function renderThemes(){

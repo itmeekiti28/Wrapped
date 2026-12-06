@@ -56,7 +56,7 @@ function theme(){
 
 /* ========== KONFIGURASI PER PLATFORM ========== */
 const P = {
-  wa:{ name:'WhatsApp',  rows:[['Reels IG terkirim','reel'],['VT TikTok terkirim','tiktok'],['Media terkirim','media']] },
+  wa:{ name:'WhatsApp',  rows:[['Foto','photo'],['Video','video'],['Voice note','voice'],['Stiker','sticker'],['Dokumen','doc'],['Media lain','media'],['Reels IG','reel'],['VT TikTok','tiktok'],['Pesan dihapus','deleted'],['Panggilan','call']] },
   ig:{ name:'Instagram', rows:[['Reels terkirim','reel'],['VT TikTok terkirim','tiktok'],['Voice note','voice'],['Foto','photo'],['Video','video']] },
   tt:{ name:'TikTok',    rows:[['VT terkirim','tiktok']] }
 };

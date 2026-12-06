@@ -501,6 +501,10 @@ function render(){
     : rowsArr.map(r => pair(r[0], s.types[r[1]])).join('');
   if (streakHTML || rowsHTML) sl.push(`<h2 class="ttl">${S.plat === 'tt' ? 'Streak & VT' : 'Yang kalian kirim'}</h2>${streakHTML}${rowsHTML}`);
 
+    // galeri foto (hanya kalau ZIP berisi media)
+  if (S.gal && S.gal.length && $('gallery').checked)
+    sl.push(`<h2 class="ttl">Momen di chat kalian</h2><div class="gal${S.gal.length % 2 ? ' odd' : ''}${S.gal.length === 1 ? ' n1' : ''}">${S.gal.map(u => `<div class="ph" style="background-image:url('${u}')"></div>`).join('')}</div>`);
+  
   // 9. penutup
   sl.push(`<div class="cov"><div class="chip big">${ic('heart', t.c2, 34, t.c2)}</div>
     <h2 class="ttl" style="font-size:30px">Terima kasih<br>sudah ngobrol</h2>

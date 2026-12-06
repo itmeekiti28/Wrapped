@@ -587,6 +587,7 @@ document.querySelectorAll('.seg').forEach(g => {
   });
 });
 $('censor').onchange = e => { S.censor = e.target.checked; render(); };
+$('gallery').onchange = () => render();
 
 function buildPP(){
   $('ppBox').innerHTML = S.stats.users.map((u,i) =>
